@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+
+  // Expone las variables de entorno al cliente si se necesitasen
+  // (TURSO_* nunca se exponen al cliente — solo viven en el servidor)
+  serverExternalPackages: ["@prisma/client", "@prisma/adapter-libsql"],
 };
 
 export default nextConfig;
