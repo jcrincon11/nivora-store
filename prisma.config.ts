@@ -1,5 +1,4 @@
 import "dotenv/config";
-import path from "node:path";
 import { defineConfig } from "prisma/config";
 
 export default defineConfig({
@@ -8,6 +7,7 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: `file:${path.join(process.cwd(), "prisma/dev.db")}`,
+    url: process.env.TURSO_DATABASE_URL!,
+    authToken: process.env.TURSO_AUTH_TOKEN,
   },
 });
