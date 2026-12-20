@@ -31,6 +31,7 @@ async function main() {
         description: p.description,
         price: p.price,
         category: p.category,
+        gender: p.gender,
         images: JSON.stringify(p.images),
         variants: { create: p.variants },
       },

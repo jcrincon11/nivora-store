@@ -11,10 +11,11 @@ import Logo from "@/components/Logo";
 import { BagIcon, MenuIcon, SearchIcon, UserIcon } from "@/components/icons";
 
 const LINKS = [
-  { label: "Drop 01", href: "/products" },
+  { label: "Hombre", href: "/products?gender=hombre" },
+  { label: "Mujer", href: "/products?gender=mujer" },
   { label: "Running", href: "/products?category=running" },
+  { label: "Gym", href: "/products?category=gym" },
   { label: "Accesorios", href: "/products?category=accesorios" },
-  { label: "La sede", href: "/#sede" },
 ];
 
 export default function Header() {
@@ -29,7 +30,7 @@ export default function Header() {
   return (
     <>
       <header className="nav">
-        <div className="nav__pill">
+        <div className="container nav__bar">
           <div className="nav__start">
             <button
               type="button"
@@ -42,7 +43,7 @@ export default function Header() {
               <MenuIcon />
             </button>
             <Link href="/" className="nav__brand" aria-label="931 Athletic Studio, inicio">
-              <Logo size={46} priority />
+              <Logo size={44} priority />
             </Link>
           </div>
 

@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { useOverlay } from "@/hooks/useOverlay";
 import { CloseIcon, InstagramIcon, TikTokIcon } from "@/components/icons";
-import { CATEGORIES } from "@/lib/catalog";
+import { GENDERS, CATEGORIES } from "@/lib/catalog";
 import Logo from "@/components/Logo";
 
 interface SidebarProps {
@@ -46,6 +46,11 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
 
         <nav className="drawer__body" aria-label="Menú principal">
           <ul className="menu-list">
+            {GENDERS.map((g) => (
+              <li key={g.slug}>
+                <Link href={`/products?gender=${g.slug}`} onClick={onClose}>{g.label}</Link>
+              </li>
+            ))}
             {CATEGORIES.map((c) => (
               <li key={c.slug}>
                 <Link href={`/products?category=${c.slug}`} onClick={onClose} >

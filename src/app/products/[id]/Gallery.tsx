@@ -13,7 +13,10 @@ export default function Gallery({ images, name }: { images: string[]; name: stri
         {current ? (
           <Image src={current} alt={name} fill priority sizes="(min-width: 60rem) 55vw, 95vw" />
         ) : (
-          <span className="tile__type" aria-hidden="true">{name}</span>
+          <span className="tile__soon">
+            <Image src="/brand/931-mark.png" alt="" width={110} height={150} className="tile__mark" />
+            <span className="tile__type">Coming soon</span>
+          </span>
         )}
       </div>
       {images.length > 1 && (

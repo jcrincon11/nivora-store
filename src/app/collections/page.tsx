@@ -6,6 +6,7 @@ import { CATEGORIES, parseImages } from "@/lib/catalog";
 
 const BLURB: Record<string, string> = {
   running: "Capas técnicas para correr cuando la ciudad duerme.",
+  gym: "Algodón pesado y cortes boxy para levantar cuando otros descansan.",
   accesorios: "Lo que completa la salida, desde la caña alta.",
 };
 
@@ -15,7 +16,7 @@ export default async function CollectionsPage() {
     CATEGORIES.map(async (c) => {
       const [count, sample] = await Promise.all([
         prisma.product.count({ where: { category: c.slug } }),
-        prisma.product.findFirst({ where: { category: c.slug }, select: { images: true }, orderBy: { createdAt: "desc" } }),
+        prisma.product.findFirst({ where: { category: c.slug }, select: { images: true }, orderBy: { createdAt: "asc" } }),
       ]);
       return { ...c, count, image: parseImages(sample?.images)[0] ?? null };
     })

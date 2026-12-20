@@ -1,4 +1,4 @@
-# ─── Netlify configuration for NIVORA (Next.js 16 + Turso) ───────────────────
+# ─── Netlify configuration for 931 Athletic Studio (Next.js 16 + Turso) ───────────────────
 
 [build]
   # Genera el cliente Prisma primero, luego compila Next.js

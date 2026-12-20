@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { parseImages } from "@/lib/catalog";
 import { currentUserId, unauthorized } from "@/lib/session";
 import { firstIssue, orderSchema } from "@/lib/validation";
 import { shippingFor } from "@/lib/format";
@@ -37,10 +38,14 @@ export async function POST(req: NextRequest) {
 
   const variants = await prisma.productVariant.findMany({
     where: { id: { in: [...wanted.keys()] } },
-    include: { product: { select: { name: true, price: true } } },
+    include: { product: { select: { name: true, price: true, images: true } } },
   });
   if (variants.length !== wanted.size) {
     return NextResponse.json({ error: "Un producto del carrito ya no está disponible." }, { status: 409 });
+  }
+  const coming = variants.find((v) => parseImages(v.product.images).length === 0);
+  if (coming) {
+    return NextResponse.json({ error: `${coming.product.name} todavía no ha salido: aún no se puede comprar.` }, { status: 409 });
   }
   const unpriced = variants.find((v) => v.product.price <= 0);
   if (unpriced) {

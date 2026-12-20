@@ -24,6 +24,8 @@ model Product {
   description String
   price       Float
   category    String
+  /// hombre, mujer o unisex (accesorios)
+  gender      String   @default("unisex")
   images      String
   createdAt   DateTime @default(now())
 

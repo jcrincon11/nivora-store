@@ -8,7 +8,7 @@ export default function PrivacyPage() {
       <div className="doc__body">
         <div>
           <h2>Responsable del Tratamiento</h2>
-          <p>Nivora SAS, con domicilio principal en Bogotá, Colombia, es la entidad responsable del tratamiento de sus datos personales. Para cualquier consulta relacionada con el manejo de sus datos, puede contactarnos a través de nuestro formulario de contacto en el sitio web.</p>
+          <p>931 Athletic Studio, con domicilio principal en Bogotá, Colombia, es la entidad responsable del tratamiento de sus datos personales. Para cualquier consulta relacionada con el manejo de sus datos, puede contactarnos a través de nuestro formulario de contacto en el sitio web.</p>
         </div>
 
         <div>
@@ -63,7 +63,7 @@ export default function PrivacyPage() {
 
         <div>
           <h2>Modificaciones</h2>
-          <p>Nivora SAS se reserva el derecho de actualizar esta política en cualquier momento. Las modificaciones serán publicadas en esta página con la fecha de última actualización.</p>
+          <p>931 Athletic Studio se reserva el derecho de actualizar esta política en cualquier momento. Las modificaciones serán publicadas en esta página con la fecha de última actualización.</p>
           <p>Última actualización: {new Date().getFullYear()}</p>
         </div>
       </div>

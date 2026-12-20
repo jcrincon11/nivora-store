@@ -6,6 +6,16 @@ import { usePathname } from "next/navigation";
 import Logo from "@/components/Logo";
 import { ChatIcon, HomeIcon, InstagramIcon, SearchIcon, TikTokIcon, UserIcon, XIcon, BagIcon } from "@/components/icons";
 
+const SHOP_LINKS = [
+  { label: "Todo el Drop 01", href: "/products" },
+  { label: "Hombre", href: "/products?gender=hombre" },
+  { label: "Mujer", href: "/products?gender=mujer" },
+  { label: "Running", href: "/products?category=running" },
+  { label: "Gym", href: "/products?category=gym" },
+  { label: "Accesorios", href: "/products?category=accesorios" },
+  { label: "La sede", href: "/#sede" },
+];
+
 const INFO_LINKS = [
   { label: "Términos y condiciones", href: "/terms" },
   { label: "Política de datos", href: "/privacy" },
@@ -19,9 +29,9 @@ const INFO_LINKS = [
 const TABS = [
   { label: "Inicio", href: "/", Icon: HomeIcon },
   { label: "Buscar", href: "/products#buscar", Icon: SearchIcon },
-  { label: "Registro", href: "/auth/register", Icon: UserIcon },
+  { label: "Tienda", href: "/products", Icon: BagIcon },
   { label: "Contacto", href: "/contact", Icon: ChatIcon },
-  { label: "Pedidos", href: "/account/orders", Icon: BagIcon },
+  { label: "Cuenta", href: "/account/orders", Icon: UserIcon },
 ];
 
 export default function Footer() {
@@ -50,12 +60,21 @@ export default function Footer() {
   return (
     <footer className="footer">
       <div className="container">
-        <div className="footer__mast">
-          <Logo size={150} />
+        <div className="footer__statement">
+          <Logo size={120} />
           <p>From Base to Peak. Forged in Bogotá.</p>
         </div>
 
         <div className="footer__cols">
+          <div>
+            <h2>Tienda</h2>
+            <ul>
+              {SHOP_LINKS.map((l) => (
+                <li key={l.href}><Link href={l.href}>{l.label}</Link></li>
+              ))}
+            </ul>
+          </div>
+
           <div>
             <h2>Cuenta</h2>
             <ul>
@@ -68,10 +87,10 @@ export default function Footer() {
           <div>
             <h2>La lista</h2>
             {status === "done" ? (
-              <p role="status">Estás en la lista. Te escribimos cuando salga el Drop 01.</p>
+              <p role="status">Estás en la lista. Te escribimos con el próximo drop.</p>
             ) : (
               <form onSubmit={handleSubscribe} className="footer__form" noValidate={false}>
-                <p>Lanzamientos del Drop 01 y salidas del club, directo a tu correo.</p>
+                <p>Próximos drops y salidas del club, directo a tu correo.</p>
                 <label htmlFor="footer-email" className="visually-hidden">Correo electrónico</label>
                 <div className="footer__row">
                   <input
@@ -110,7 +129,7 @@ export default function Footer() {
 
         <div className="footer__legal">
           <p>© {new Date().getFullYear()} 931 Athletic Studio. Bogotá, Colombia.</p>
-          <p>Imágenes de la sede: renders del proyecto, Calle 95.</p>
+          <p>Imágenes de la sede: renders del proyecto de la Calle 95.</p>
         </div>
       </div>
 
