@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/db";
+import { contactSchema, firstIssue } from "@/lib/validation";
 
+/** Stores the message so the team can read it (Prisma Studio or Turso). No email is sent yet. */
 export async function POST(req: NextRequest) {
-  const { name, email, message } = await req.json();
-  if (!name || !email || !message) {
-    return NextResponse.json({ error: "Todos los campos son requeridos." }, { status: 400 });
+  const parsed = contactSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: firstIssue(parsed.error) }, { status: 400 });
   }
-  // In production, send email here
-  console.log("Contact form:", { name, email, message });
-  return NextResponse.json({ success: true });
+  try {
+    await prisma.contactMessage.create({ data: parsed.data });
+    return NextResponse.json({ success: true }, { status: 201 });
+  } catch {
+    return NextResponse.json({ error: "No se pudo guardar el mensaje." }, { status: 500 });
+  }
 }

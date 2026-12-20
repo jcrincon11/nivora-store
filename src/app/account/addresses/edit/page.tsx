@@ -9,26 +9,30 @@ const DEPARTMENTS = [
   "Cundinamarca", "Bolívar", "Nariño", "Córdoba", "Tolima", "Cauca",
   "Norte de Santander", "Magdalena", "Boyacá", "Meta", "Risaralda",
   "Cesar", "Sucre", "Huila", "Caldas", "La Guajira", "Quindío",
+  "Caquetá", "Casanare", "Chocó", "Putumayo", "Arauca", "San Andrés y Providencia",
+  "Amazonas", "Guainía", "Guaviare", "Vaupés", "Vichada",
 ];
+
+/** Only same-site paths may be used as the return address. */
+const safeNext = (n: string | null) => (n && n.startsWith("/") && !n.startsWith("//") ? n : "/account/addresses");
 
 function AddressForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const id = searchParams.get("id");
-  const [form, setForm] = useState({
-    street: "", city: "", department: "Bogotá D.C.", zipCode: "", country: "Colombia",
-  });
+  const next = safeNext(searchParams.get("next"));
+  const [form, setForm] = useState({ street: "", city: "", department: "Bogotá D.C.", zipCode: "", country: "Colombia" });
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    if (id) {
-      fetch("/api/user/addresses")
-        .then((r) => r.json())
-        .then((addresses) => {
-          const addr = addresses.find((a: { id: string }) => a.id === id);
-          if (addr) setForm({ street: addr.street, city: addr.city, department: addr.department, zipCode: addr.zipCode, country: addr.country });
-        });
-    }
+    if (!id) return;
+    fetch("/api/user/addresses")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((addresses: Array<typeof form & { id: string }>) => {
+        const addr = addresses.find((a) => a.id === id);
+        if (addr) setForm({ street: addr.street, city: addr.city, department: addr.department, zipCode: addr.zipCode ?? "", country: addr.country });
+      });
   }, [id]);
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
@@ -38,77 +42,63 @@ function AddressForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    if (id) {
-      await fetch("/api/user/addresses", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, ...form }),
-      });
-    } else {
-      await fetch("/api/user/addresses", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-    }
+    setError("");
+    const res = await fetch("/api/user/addresses", {
+      method: id ? "PUT" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(id ? { id, ...form } : form),
+    });
     setLoading(false);
-    router.push("/account/addresses");
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setError(res.status === 401 ? "Inicia sesión para guardar direcciones." : data.error || "No se pudo guardar.");
+      return;
+    }
+    router.push(next);
+    router.refresh();
   }
 
   return (
-    <div className="max-w-screen-sm mx-auto px-4 py-10">
-      <h1 className="text-xl font-black uppercase tracking-widest mb-6 flex items-center gap-2">
-        {id ? "Modificar" : "Nueva Dirección"}
-        <span className="w-2 h-2 bg-black rounded-full inline-block" />
-      </h1>
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider mb-1">Dirección</label>
-          <input name="street" value={form.street} onChange={handleChange}
-            className="w-full border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:border-black" required />
-        </div>
-        <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider mb-1">Ciudad</label>
-          <input name="city" value={form.city} onChange={handleChange}
-            className="w-full border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:border-black" required />
-        </div>
-        <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider mb-1">Departamento</label>
-          <select name="department" value={form.department} onChange={handleChange}
-            className="w-full border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:border-black bg-white">
-            {DEPARTMENTS.map((d) => <option key={d}>{d}</option>)}
-          </select>
-        </div>
-        <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider mb-1">Código Postal</label>
-          <input name="zipCode" value={form.zipCode} onChange={handleChange}
-            className="w-full border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:border-black" />
-        </div>
-        <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider mb-1">País</label>
-          <input name="country" value={form.country} onChange={handleChange}
-            className="w-full border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:border-black" />
-        </div>
-
-        <div className="flex gap-3 pt-2">
-          <button type="submit" disabled={loading}
-            className="flex-1 bg-black text-white py-3 text-sm font-bold uppercase tracking-widest hover:bg-gray-900 disabled:opacity-50">
-            {loading ? "Guardando..." : "Guardar"}
+    <div className="auth">
+      <div className="auth__card">
+        <h1>{id ? "Editar dirección." : "Nueva dirección."}</h1>
+        <form onSubmit={handleSubmit} className="auth__form">
+          <div className="field">
+            <label htmlFor="street">Dirección</label>
+            <input id="street" name="street" value={form.street} onChange={handleChange} autoComplete="street-address" className="input" required />
+          </div>
+          <div className="field">
+            <label htmlFor="city">Ciudad</label>
+            <input id="city" name="city" value={form.city} onChange={handleChange} autoComplete="address-level2" className="input" required />
+          </div>
+          <div className="field">
+            <label htmlFor="department">Departamento</label>
+            <select id="department" name="department" value={form.department} onChange={handleChange} className="input">
+              {DEPARTMENTS.map((d) => <option key={d}>{d}</option>)}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="zipCode">Código postal (opcional)</label>
+            <input id="zipCode" name="zipCode" value={form.zipCode} onChange={handleChange} autoComplete="postal-code" inputMode="numeric" className="input" />
+          </div>
+          <div className="field">
+            <label htmlFor="country">País</label>
+            <input id="country" name="country" value={form.country} onChange={handleChange} autoComplete="country-name" className="input" />
+          </div>
+          <p className="form-msg is-error" role="alert">{error}</p>
+          <button type="submit" disabled={loading} aria-busy={loading} className="btn btn--primary btn--block">
+            {loading ? "Guardando…" : "Guardar"}
           </button>
-          <Link href="/account/addresses"
-            className="flex-1 border border-black text-center py-3 text-sm font-bold uppercase tracking-widest hover:bg-gray-50">
-            Cancelar
-          </Link>
-        </div>
-      </form>
+          <Link href={next} className="btn btn--block">Cancelar</Link>
+        </form>
+      </div>
     </div>
   );
 }
 
 export default function EditAddressPage() {
   return (
-    <Suspense fallback={<div className="p-10 text-center text-sm text-gray-400">Cargando...</div>}>
+    <Suspense fallback={<div className="container doc"><p role="status">Cargando…</p></div>}>
       <AddressForm />
     </Suspense>
   );

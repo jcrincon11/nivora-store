@@ -1,76 +1,55 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/db";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { prisma } from "@/lib/db";
+import { currentUserId } from "@/lib/session";
+import { ORDER_STATUS } from "@/lib/catalog";
+import { formatPrice } from "@/lib/format";
+import AccountNav from "../AccountNav";
 
 export default async function OrdersPage() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user) redirect("/auth/login");
-  const userId = (session.user as { id: string }).id;
+  const userId = await currentUserId();
+  if (!userId) redirect("/auth/login?callbackUrl=/account/orders");
 
   const orders = await prisma.order.findMany({
     where: { userId },
-    include: { items: { include: { variant: { include: { product: true } } } } },
+    include: { items: { include: { variant: { include: { product: true } } } }, shippingAddress: true },
     orderBy: { createdAt: "desc" },
   });
 
   return (
-    <div className="max-w-screen-sm mx-auto px-4 py-10">
-      <h1 className="text-xl font-black uppercase tracking-widest mb-6 flex items-center gap-2">
-        Pedidos
-        <span className="w-2 h-2 bg-black rounded-full inline-block" />
-      </h1>
+    <div className="container doc">
+      <h1>Pedidos.</h1>
+      <AccountNav current="orders" />
 
       {orders.length === 0 ? (
-        <div className="text-center py-20">
-          <p className="text-gray-500 text-sm mb-6">No tienes pedidos aún.</p>
-          <Link
-            href="/products"
-            className="inline-block border border-black px-8 py-3 text-xs font-bold uppercase tracking-widest hover:bg-black hover:text-white transition-colors"
-          >
-            IR A COMPRAR
-          </Link>
+        <div className="empty">
+          <p>Aún no tienes pedidos.</p>
+          <Link href="/products" className="btn btn--primary">Ir a comprar</Link>
         </div>
       ) : (
-        <div className="space-y-4">
+        <ul className="cards">
           {orders.map((order) => (
-            <div key={order.id} className="border border-gray-200 p-4">
-              <div className="flex justify-between items-start mb-3">
-                <div>
-                  <p className="text-xs text-gray-400 uppercase tracking-wider">Pedido #{order.id.slice(-8).toUpperCase()}</p>
-                  <p className="text-xs text-gray-400">{new Date(order.createdAt).toLocaleDateString("es-CO")}</p>
-                </div>
-                <span className={`text-xs px-2 py-1 font-semibold uppercase ${order.status === "completed" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"}`}>
-                  {order.status}
-                </span>
+            <li key={order.id} className="card">
+              <div className="card__head">
+                <h2>Pedido #{order.id.slice(-8).toUpperCase()}</h2>
+                <span className={`status status--${order.status}`}>{ORDER_STATUS[order.status] ?? order.status}</span>
               </div>
-              <div className="space-y-1 mb-3">
+              <p className="card__meta">
+                {new Date(order.createdAt).toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" })}, a {order.shippingAddress.street}, {order.shippingAddress.city}
+              </p>
+              <ul className="card__lines">
                 {order.items.map((item) => (
-                  <div key={item.id} className="flex justify-between text-sm">
-                    <span>{item.variant.product.name} x{item.quantity}</span>
-                    <span>${(item.price * item.quantity).toLocaleString("es-CO")}</span>
-                  </div>
+                  <li key={item.id} className="sum-row">
+                    <span>{item.variant.product.name} ({item.variant.size}, {item.variant.color}) x{item.quantity}</span>
+                    <span>{formatPrice(item.price * item.quantity)}</span>
+                  </li>
                 ))}
-              </div>
-              <div className="flex justify-between font-bold text-sm border-t pt-2">
-                <span>Total</span>
-                <span>${order.total.toLocaleString("es-CO")}</span>
-              </div>
-            </div>
+              </ul>
+              <div className="sum-row sum-row--total"><span>Total</span><span>{formatPrice(order.total)}</span></div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-
-      <div className="mt-10 pt-6 border-t border-gray-100">
-        <div className="bg-black text-white p-4 text-xs space-y-1">
-          <p className="text-gray-400">Políticas</p>
-          <div className="grid grid-cols-2 gap-2 mt-2">
-            <Link href="/terms" className="text-gray-400 hover:text-white">Términos &amp; Cond.</Link>
-            <Link href="/account/addresses" className="text-gray-400 hover:text-white">Dirección</Link>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

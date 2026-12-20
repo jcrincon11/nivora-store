@@ -5,6 +5,13 @@ const TURSO_URL = process.env.TURSO_DATABASE_URL.replace("libsql://", "https://"
 const TURSO_TOKEN = process.env.TURSO_AUTH_TOKEN;
 
 const DDL = `
+CREATE TABLE IF NOT EXISTS "ContactMessage" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "name" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "message" TEXT NOT NULL,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 CREATE TABLE IF NOT EXISTS "User" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "name" TEXT NOT NULL,

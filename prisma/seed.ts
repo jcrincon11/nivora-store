@@ -96,7 +96,7 @@ const products = [
     name: "Hoodie NIVORA Classic",
     description: "Hoodie unisex con bordado premium. Interior felpa suave 320g.",
     price: 185000, category: "hoodies",
-    images: JSON.stringify(["https://images.unsplash.com/photo-1556821840-3a63f15732ce?w=700&q=80","https://images.unsplash.com/photo-1509942774463-acf339cf87d5?w=700&q=80"]),
+    images: JSON.stringify(["https://images.unsplash.com/photo-1509942774463-acf339cf87d5?w=700&q=80"]),
     variants: variants(SIZES_STD, ["Negro","Azul marino"]),
   },
   {
@@ -231,7 +231,7 @@ const products = [
     name: "Pantalón Lino Summer",
     description: "Lino 100% para días de calor. Corte relajado y fresco.",
     price: 118000, category: "pantalones",
-    images: JSON.stringify(["https://images.unsplash.com/photo-1594938298603-c8148c4b4057?w=700&q=80"]),
+    images: JSON.stringify([]),
     variants: variants(SIZES_STD, ["Blanco","Beige","Azul"]),
   },
 
@@ -240,7 +240,7 @@ const products = [
     name: "Bermuda Cargo Utility",
     description: "Bermuda cargo con bolsillos laterales. Tejido ripstop ligero.",
     price: 115000, category: "bermudas",
-    images: JSON.stringify(["https://images.unsplash.com/photo-1591195853828-11db59a44f43?w=700&q=80"]),
+    images: JSON.stringify([]),
     variants: variants(SIZES_STD, ["Negro","Verde militar","Caqui"]),
   },
   {
@@ -282,7 +282,7 @@ const products = [
     name: "Bermuda Fleece Cozy",
     description: "Bermuda en fleece para interiores y outfits casuales.",
     price: 88000, category: "bermudas",
-    images: JSON.stringify(["https://images.unsplash.com/photo-1587828941842-30bfef9fe6e9?w=700&q=80"]),
+    images: JSON.stringify([]),
     variants: variants(SIZES_STD, ["Gris","Negro","Beige"]),
   },
   {
@@ -340,7 +340,7 @@ const products = [
     name: "Camisa Denim Overshirt",
     description: "Overshirt en denim ligero. Ideal sobre camisetas.",
     price: 155000, category: "camisas",
-    images: JSON.stringify(["https://images.unsplash.com/photo-1594938298603-c8148c4b4057?w=700&q=80"]),
+    images: JSON.stringify([]),
     variants: variants(SIZES_STD, ["Azul medio","Negro","Gris"]),
   },
   {
@@ -521,7 +521,7 @@ const products = [
     name: "Gafas Retro Square",
     description: "Montura cuadrada retro UV400. Varios tonos de cristal.",
     price: 78000, category: "accesorios",
-    images: JSON.stringify(["https://images.unsplash.com/photo-1473496169904-658ba7574b0d?w=700&q=80"]),
+    images: JSON.stringify([]),
     variants: variants(SIZES_UNI, ["Negro/negro","Carey/verde","Carey/marrón"]),
   },
   {
@@ -558,7 +558,7 @@ const products = [
     name: "Bermuda Cargo — SALE",
     description: "Bermuda cargo en liquidación final. Hasta agotar existencias.",
     price: 68000, category: "sale",
-    images: JSON.stringify(["https://images.unsplash.com/photo-1591195853828-11db59a44f43?w=700&q=80"]),
+    images: JSON.stringify([]),
     variants: variants(["S","M","L"], ["Negro","Verde"]),
   },
   {

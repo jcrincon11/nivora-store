@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { currentUserId, unauthorized } from "@/lib/session";
+import { firstIssue, orderSchema } from "@/lib/validation";
+import { shippingFor } from "@/lib/format";
 
 export async function GET() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const userId = (session.user as { id: string }).id;
+  const userId = await currentUserId();
+  if (!userId) return unauthorized();
   const orders = await prisma.order.findMany({
     where: { userId },
     include: { items: { include: { variant: { include: { product: true } } } }, shippingAddress: true },
@@ -15,36 +15,73 @@ export async function GET() {
   return NextResponse.json(orders);
 }
 
+/**
+ * Places an order. Prices, stock and the address are read from the database,
+ * never trusted from the browser. Stock is reserved in the same transaction.
+ * Payment is not connected yet: the order stays "pending".
+ */
 export async function POST(req: NextRequest) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const userId = (session.user as { id: string }).id;
-  const { shippingAddressId, items } = await req.json();
+  const userId = await currentUserId();
+  if (!userId) return unauthorized();
 
-  if (!shippingAddressId || !items?.length) {
-    return NextResponse.json({ error: "Faltan datos del pedido." }, { status: 400 });
+  const parsed = orderSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: firstIssue(parsed.error) }, { status: 400 });
+  const { shippingAddressId, items } = parsed.data;
+
+  const address = await prisma.address.findFirst({ where: { id: shippingAddressId, userId } });
+  if (!address) return NextResponse.json({ error: "Elige una dirección de envío válida." }, { status: 400 });
+
+  // merge duplicate lines of the same variant
+  const wanted = new Map<string, number>();
+  for (const i of items) wanted.set(i.variantId, (wanted.get(i.variantId) ?? 0) + i.quantity);
+
+  const variants = await prisma.productVariant.findMany({
+    where: { id: { in: [...wanted.keys()] } },
+    include: { product: { select: { name: true, price: true } } },
+  });
+  if (variants.length !== wanted.size) {
+    return NextResponse.json({ error: "Un producto del carrito ya no está disponible." }, { status: 409 });
+  }
+  const short = variants.find((v) => v.stock < (wanted.get(v.id) ?? 0));
+  if (short) {
+    return NextResponse.json(
+      { error: `Solo quedan ${short.stock} de ${short.product.name} (${short.size}, ${short.color}).` },
+      { status: 409 }
+    );
   }
 
-  const total = items.reduce((sum: number, item: { price: number; quantity: number }) => sum + item.price * item.quantity, 0);
+  const subtotal = variants.reduce((sum, v) => sum + v.product.price * (wanted.get(v.id) ?? 0), 0);
+  const total = subtotal + shippingFor(subtotal);
 
-  const order = await prisma.order.create({
-    data: {
-      userId,
-      shippingAddressId,
-      total,
-      items: {
-        create: items.map((item: { variantId: string; quantity: number; price: number }) => ({
-          variantId: item.variantId,
-          quantity: item.quantity,
-          price: item.price,
-        })),
-      },
-    },
-    include: { items: true },
-  });
-
-  // Clear cart
-  await prisma.cartItem.deleteMany({ where: { userId } });
-
-  return NextResponse.json(order, { status: 201 });
+  try {
+    const order = await prisma.$transaction(async (tx) => {
+      for (const v of variants) {
+        const qty = wanted.get(v.id) ?? 0;
+        const { count } = await tx.productVariant.updateMany({
+          where: { id: v.id, stock: { gte: qty } },
+          data: { stock: { decrement: qty } },
+        });
+        if (count === 0) throw new Error("STOCK");
+      }
+      const created = await tx.order.create({
+        data: {
+          userId,
+          shippingAddressId,
+          total,
+          items: {
+            create: variants.map((v) => ({ variantId: v.id, quantity: wanted.get(v.id) ?? 0, price: v.product.price })),
+          },
+        },
+        include: { items: true },
+      });
+      await tx.cartItem.deleteMany({ where: { userId } });
+      return created;
+    });
+    return NextResponse.json(order, { status: 201 });
+  } catch (e) {
+    if (e instanceof Error && e.message === "STOCK") {
+      return NextResponse.json({ error: "El stock cambió mientras comprabas. Revisa tu carrito." }, { status: 409 });
+    }
+    throw e;
+  }
 }

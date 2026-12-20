@@ -1,77 +1,60 @@
-import { prisma } from "@/lib/db";
 import Link from "next/link";
 import Image from "next/image";
+import { connection } from "next/server";
+import { prisma } from "@/lib/db";
+import { CATEGORIES, parseImages } from "@/lib/catalog";
 
-const COLLECTIONS = [
-  { slug: "camisetas", label: "Camisetas", description: "Gráficos y cortes únicos para expresar tu estilo." },
-  { slug: "hoodies", label: "Hoodies", description: "Comodidad y estilo en cada temporada." },
-  { slug: "denim", label: "Denim", description: "Jeans y prendas de mezclilla con diseño urbano." },
-  { slug: "accesorios", label: "Accesorios", description: "Complementa tu look con nuestros accesorios." },
-  { slug: "sale", label: "Sale", description: "Las mejores prendas con descuentos exclusivos." },
-];
+const BLURB: Record<string, string> = {
+  camisetas: "Gráficos y cortes para decir algo sin hablar.",
+  hoodies: "Comodidad y estilo en cada temporada.",
+  pantalones: "Denim, cargo y joggers con corte urbano.",
+  bermudas: "Para el calor de la costa y del asfalto.",
+  camisas: "Camisas abiertas, estampadas y de lino.",
+  chaquetas: "La capa de encima, la que se ve.",
+  accesorios: "Gorras, bolsos y lo que completa el look.",
+  sale: "Las mejores prendas con descuento.",
+};
 
 export default async function CollectionsPage() {
-  const counts = await Promise.all(
-    COLLECTIONS.map(async (col) => {
-      const count = await prisma.product.count({ where: { category: col.slug } });
-      const sample = await prisma.product.findFirst({
-        where: { category: col.slug },
-        select: { images: true },
-      });
-      return { ...col, count, sampleImage: sample ? (JSON.parse(sample.images) as string[])[0] : null };
+  await connection();
+  const cols = await Promise.all(
+    CATEGORIES.map(async (c) => {
+      const [count, sample] = await Promise.all([
+        prisma.product.count({ where: { category: c.slug } }),
+        prisma.product.findFirst({ where: { category: c.slug }, select: { images: true }, orderBy: { createdAt: "desc" } }),
+      ]);
+      return { ...c, count, image: parseImages(sample?.images)[0] ?? null };
     })
   );
 
   return (
-    <div className="max-w-screen-xl mx-auto px-4 py-8">
-      <h1 className="text-sm font-black uppercase tracking-widest mb-6">Colecciones</h1>
-
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-        {counts.map((col) => (
-          <Link
-            key={col.slug}
-            href={`/products?category=${col.slug}`}
-            className="group relative aspect-square bg-gray-100 overflow-hidden block"
-          >
-            {col.sampleImage ? (
-              <Image src={col.sampleImage} alt={col.label} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
-            ) : (
-              <div className="w-full h-full bg-gradient-to-br from-gray-200 to-gray-300 flex items-end p-4" />
-            )}
-            {/* Overlay */}
-            <div className="absolute inset-0 bg-black/30 group-hover:bg-black/50 transition-colors" />
-            <div className="absolute bottom-4 left-4 right-4 text-white">
-              <p className="font-black text-lg uppercase tracking-wider">{col.label}</p>
-              <p className="text-xs text-white/70 mt-0.5">{col.count} productos</p>
-            </div>
-          </Link>
+    <div className="container">
+      <header className="listing-head">
+        <h1>Colecciones.</h1>
+        <p className="lead">Todo el catálogo, prenda por prenda.</p>
+      </header>
+      <ul className="collections section">
+        {cols.map((c) => (
+          <li key={c.slug}>
+            <Link href={`/products?category=${c.slug}`} className="collection">
+              <div className="tile__frame">
+                {c.image ? <Image src={c.image} alt="" fill sizes="(min-width: 60rem) 30vw, 45vw" /> : <span className="tile__type" aria-hidden="true">{c.label}</span>}
+              </div>
+              <h2 className={c.slug === "sale" ? "is-sale" : undefined}>{c.label}</h2>
+              <p>{BLURB[c.slug]} <span className="collection__count">{c.count} piezas</span></p>
+            </Link>
+          </li>
         ))}
-
-        {/* INOVA special collection */}
-        <Link
-          href="/products?sort=newest"
-          className="group relative aspect-square bg-black overflow-hidden block col-span-2 md:col-span-1"
-        >
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage: "linear-gradient(rgba(0,200,255,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(0,200,255,0.15) 1px, transparent 1px)",
-              backgroundSize: "30px 30px",
-              transform: "perspective(400px) rotateX(20deg)",
-              transformOrigin: "bottom",
-            }}
-          />
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
-            <h2
-              className="text-5xl font-black text-transparent"
-              style={{ WebkitTextStroke: "1.5px rgba(0,220,255,0.9)", fontFamily: "Impact, sans-serif" }}
-            >
-              INOVA
-            </h2>
-            <p className="text-cyan-400 text-[10px] tracking-[0.4em] uppercase mt-1">Colección</p>
-          </div>
-        </Link>
-      </div>
+        <li>
+          <Link href="/products?sort=newest" className="collection collection--type">
+            <div className="tile__frame band--a">
+              <span className="tile__type" aria-hidden="true">Lo nuevo</span>
+            </div>
+            <h2>Novedades</h2>
+            <p>Lo último que entró al catálogo.</p>
+          </Link>
+        </li>
+      </ul>
     </div>
   );
 }
