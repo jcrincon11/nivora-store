@@ -1,31 +1,29 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Archivo, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 import Providers from "@/components/ui/Providers";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import CustomCursor from "@/components/ui/CustomCursor";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
+// Stand-ins for the brand faces: Founders Grotesk Condensed (display) and Suisse Int'l (body).
+const display = Archivo({ subsets: ["latin"], weight: "variable", axes: ["wdth"], variable: "--nf-display" });
+const body = Hanken_Grotesk({ subsets: ["latin"], weight: ["400", "500"], variable: "--nf-body" });
 
 export const metadata: Metadata = {
-  title: "Nivora — Moda Urbana Colombia",
-  description: "Descubre las últimas colecciones de Nivora. Camisetas, hoodies, pantalones, bermudas, camisas, chaquetas y accesorios.",
-  keywords: ["moda urbana", "ropa colombia", "streetwear", "nivora"],
+  title: "931 Athletic Studio — From Base to Peak",
+  description: "Ropa de running y training forjada en Bogotá. Drop 01: running jacket, half-tight y medias técnicas.",
+  keywords: ["931", "nine three one", "running", "ropa de running", "Bogotá", "athletic studio"],
+  icons: { icon: "/brand/931-mark.png" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${inter.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col font-sans bg-white text-black">
+    <html lang="es" className={`${display.variable} ${body.variable}`}>
+      <body className="min-h-dvh flex flex-col">
+        <a className="skip" href="#main">Saltar al contenido</a>
         <Providers>
-          <CustomCursor />
           <Header />
-          <main className="flex-1 pb-16 md:pb-0">{children}</main>
+          <main id="main" className="flex-1">{children}</main>
           <Footer />
         </Providers>
       </body>

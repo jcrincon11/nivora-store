@@ -5,6 +5,13 @@ const TURSO_URL = process.env.TURSO_DATABASE_URL.replace("libsql://", "https://"
 const TURSO_TOKEN = process.env.TURSO_AUTH_TOKEN;
 
 const DDL = `
+CREATE TABLE IF NOT EXISTS "ContactMessage" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "name" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "message" TEXT NOT NULL,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 CREATE TABLE IF NOT EXISTS "User" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "name" TEXT NOT NULL,
@@ -18,6 +25,7 @@ CREATE TABLE IF NOT EXISTS "Product" (
     "description" TEXT NOT NULL,
     "price" REAL NOT NULL,
     "category" TEXT NOT NULL,
+    "gender" TEXT NOT NULL DEFAULT 'unisex',
     "images" TEXT NOT NULL,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -114,6 +122,24 @@ const errors = data.results?.filter(r => r.type === "error");
 if (errors?.length > 0) {
   console.error("❌ Errors:", JSON.stringify(errors, null, 2));
   process.exit(1);
+}
+
+// Columns added after the first push. CREATE TABLE IF NOT EXISTS leaves an
+// existing table alone, so each one is added here; "duplicate column" means
+// it is already there.
+const ADDED_COLUMNS = [`ALTER TABLE "Product" ADD COLUMN "gender" TEXT NOT NULL DEFAULT 'unisex'`];
+for (const sql of ADDED_COLUMNS) {
+  const r = await fetch(`${TURSO_URL}/v2/pipeline`, {
+    method: "POST",
+    headers: { "Authorization": `Bearer ${TURSO_TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ requests: [{ type: "execute", stmt: { sql } }, { type: "close" }] }),
+  });
+  const out = await r.json();
+  const err = out.results?.find((x) => x.type === "error");
+  if (!r.ok || (err && !/duplicate column/i.test(JSON.stringify(err)))) {
+    console.error("❌ Error:", JSON.stringify(err ?? out, null, 2));
+    process.exit(1);
+  }
 }
 
 console.log("✅ Schema pushed to Turso successfully!");

@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
-export default function LoginPage() {
+const safe = (n: string | null) => (n && n.startsWith("/") && !n.startsWith("//") ? n : "/");
+
+function LoginForm() {
   const router = useRouter();
+  const callbackUrl = safe(useSearchParams().get("callbackUrl"));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -16,83 +19,50 @@ export default function LoginPage() {
     e.preventDefault();
     setError("");
     setLoading(true);
-    const res = await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-    });
+    const res = await signIn("credentials", { email, password, redirect: false });
     setLoading(false);
-    if (res?.error) {
+    if (!res || res.error) {
       setError("Correo o contraseña incorrectos.");
     } else {
-      router.push("/");
+      router.push(callbackUrl);
+      router.refresh();
     }
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <div className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-sm">
-          <h1 className="text-2xl font-black uppercase tracking-widest text-center mb-2">Acceso</h1>
-          <p className="text-xs text-gray-500 text-center mb-8 tracking-wider">
-            Para ver información de tu cuenta, descuentos, y más.
-          </p>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider mb-1">E-mail</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:border-black"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider mb-1">Contraseña</label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:border-black"
-                required
-              />
-            </div>
-            {error && <p className="text-red-500 text-xs">{error}</p>}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-black text-white py-3 text-sm font-bold uppercase tracking-widest hover:bg-gray-900 transition-colors disabled:opacity-50"
-            >
-              {loading ? "Ingresando..." : "Acceder"}
-            </button>
-          </form>
-
-          <div className="mt-6 pt-6 border-t border-gray-100 text-center space-y-2">
-            <p className="text-xs text-gray-500">¿No tienes cuenta?</p>
-            <Link href="/auth/register" className="text-xs font-bold underline uppercase tracking-wider">
-              Registro
-            </Link>
+    <div className="auth">
+      <div className="auth__card">
+        <h1>Acceso.</h1>
+        <p className="lead">Para ver tus pedidos, direcciones y descuentos.</p>
+        <form onSubmit={handleSubmit} className="auth__form">
+          <div className="field">
+            <label htmlFor="email">Correo electrónico</label>
+            <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="input" required aria-invalid={!!error || undefined} />
           </div>
-        </div>
-      </div>
-
-      {/* Footer links */}
-      <div className="bg-black text-white py-6 px-4">
-        <div className="max-w-sm mx-auto grid grid-cols-2 gap-2 text-xs text-gray-400">
-          <div>
-            <p className="text-white font-semibold text-[10px] uppercase tracking-widest mb-2">Políticas</p>
-            <Link href="/terms" className="block hover:text-white">Términos &amp; Condiciones</Link>
-            <Link href="/privacy" className="block hover:text-white mt-1">Política de Datos</Link>
+          <div className="field">
+            <label htmlFor="password">Contraseña</label>
+            <input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="input" required aria-invalid={!!error || undefined} />
           </div>
-          <div>
-            <p className="text-white font-semibold text-[10px] uppercase tracking-widest mb-2">Cuenta</p>
-            <Link href="/account/orders" className="block hover:text-white">Pedidos</Link>
-            <Link href="/account/addresses" className="block hover:text-white mt-1">Dirección</Link>
-          </div>
-        </div>
+          <p className="form-msg is-error" role="alert">{error}</p>
+          <button type="submit" disabled={loading} aria-busy={loading} className="btn btn--primary btn--block">
+            {loading ? "Ingresando…" : "Acceder"}
+          </button>
+        </form>
+        <p className="auth__alt">
+          ¿No tienes cuenta? <Link href={`/auth/register${callbackUrl !== "/" ? `?callbackUrl=${encodeURIComponent(callbackUrl)}` : ""}`} className="link">Registro</Link>
+        </p>
+        <p className="auth__alt auth__legal">
+          <Link href="/terms" className="link">Términos y condiciones</Link> <Link href="/privacy" className="link">Política de datos</Link>
+        </p>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginForm />
+    </Suspense>
   );
 }

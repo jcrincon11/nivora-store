@@ -4,8 +4,8 @@ import { useState } from "react";
 
 export default function ContactPage() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
-  const [sent, setSent] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [error, setError] = useState("");
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -13,49 +13,52 @@ export default function ContactPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true);
-    await fetch("/api/contact", {
+    setStatus("sending");
+    setError("");
+    const res = await fetch("/api/contact", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(form),
-    });
-    setLoading(false);
-    setSent(true);
+    }).catch(() => null);
+    if (!res?.ok) {
+      const data = await res?.json().catch(() => ({}));
+      setError(data?.error || "No se pudo enviar. Inténtalo de nuevo.");
+      setStatus("error");
+      return;
+    }
+    setStatus("sent");
   }
 
   return (
-    <div className="max-w-screen-sm mx-auto px-4 py-10">
-      <h1 className="text-xl font-black uppercase tracking-widest mb-2">Contacto</h1>
-      <p className="text-xs text-gray-500 mb-8">Escríbenos y te responderemos lo antes posible.</p>
-
-      {sent ? (
-        <div className="text-center py-10">
-          <p className="text-lg font-bold">¡Mensaje enviado!</p>
-          <p className="text-sm text-gray-500 mt-2">Nos pondremos en contacto contigo pronto.</p>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider mb-1">Nombre</label>
-            <input name="name" value={form.name} onChange={handleChange}
-              className="w-full border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:border-black" required />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider mb-1">Correo electrónico</label>
-            <input type="email" name="email" value={form.email} onChange={handleChange}
-              className="w-full border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:border-black" required />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider mb-1">Mensaje</label>
-            <textarea name="message" value={form.message} onChange={handleChange} rows={5}
-              className="w-full border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:border-black resize-none" required />
-          </div>
-          <button type="submit" disabled={loading}
-            className="w-full bg-black text-white py-3 text-sm font-bold uppercase tracking-widest hover:bg-gray-900 disabled:opacity-50">
-            {loading ? "Enviando..." : "Enviar mensaje"}
-          </button>
-        </form>
-      )}
+    <div className="auth">
+      <div className="auth__card">
+        <h1>Contacto.</h1>
+        {status === "sent" ? (
+          <p className="lead" role="status">Recibimos tu mensaje. Te respondemos a {form.email}.</p>
+        ) : (
+          <>
+            <p className="lead">Escríbenos y te respondemos lo antes posible.</p>
+            <form onSubmit={handleSubmit} className="auth__form">
+              <div className="field">
+                <label htmlFor="name">Nombre</label>
+                <input id="name" name="name" autoComplete="name" value={form.name} onChange={handleChange} className="input" required />
+              </div>
+              <div className="field">
+                <label htmlFor="email">Correo electrónico</label>
+                <input id="email" type="email" name="email" autoComplete="email" value={form.email} onChange={handleChange} className="input" required />
+              </div>
+              <div className="field">
+                <label htmlFor="message">Mensaje</label>
+                <textarea id="message" name="message" value={form.message} onChange={handleChange} rows={5} className="input input--area" required />
+              </div>
+              <p className="form-msg is-error" role="alert">{error}</p>
+              <button type="submit" disabled={status === "sending"} aria-busy={status === "sending"} className="btn btn--primary btn--block">
+                {status === "sending" ? "Enviando…" : "Enviar mensaje"}
+              </button>
+            </form>
+          </>
+        )}
+      </div>
     </div>
   );
 }

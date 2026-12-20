@@ -24,6 +24,8 @@ model Product {
   description String
   price       Float
   category    String
+  /// hombre, mujer o unisex (accesorios)
+  gender      String   @default("unisex")
   images      String
   createdAt   DateTime @default(now())
 
@@ -95,5 +97,13 @@ model CartItem {
 model NewsletterSubscriber {
   id        String   @id @default(cuid())
   email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  message   String
   createdAt DateTime @default(now())
 }

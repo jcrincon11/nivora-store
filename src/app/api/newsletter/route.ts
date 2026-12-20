@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { newsletterSchema } from "@/lib/validation";
 
 export async function POST(req: NextRequest) {
-  const { email } = await req.json();
-  if (!email) return NextResponse.json({ error: "Email requerido" }, { status: 400 });
+  const parsed = newsletterSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Correo no válido" }, { status: 400 });
   try {
     await prisma.newsletterSubscriber.upsert({
-      where: { email },
+      where: { email: parsed.data.email },
       update: {},
-      create: { email },
+      create: { email: parsed.data.email },
     });
     return NextResponse.json({ success: true });
   } catch {

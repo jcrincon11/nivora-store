@@ -1,42 +1,48 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { currentUserId, unauthorized } from "@/lib/session";
+import { addressSchema, firstIssue } from "@/lib/validation";
 
 export async function GET() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const userId = (session.user as { id: string }).id;
+  const userId = await currentUserId();
+  if (!userId) return unauthorized();
   const addresses = await prisma.address.findMany({ where: { userId } });
   return NextResponse.json(addresses);
 }
 
 export async function POST(req: NextRequest) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const userId = (session.user as { id: string }).id;
-  const data = await req.json();
-  const address = await prisma.address.create({
-    data: { userId, street: data.street, city: data.city, department: data.department, zipCode: data.zipCode || "", country: data.country || "Colombia" },
-  });
+  const userId = await currentUserId();
+  if (!userId) return unauthorized();
+  const parsed = addressSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: firstIssue(parsed.error) }, { status: 400 });
+  const address = await prisma.address.create({ data: { userId, ...parsed.data } });
   return NextResponse.json(address, { status: 201 });
 }
 
+/** Only the owner may change an address: the update is scoped to the session's user. */
 export async function PUT(req: NextRequest) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const data = await req.json();
-  const address = await prisma.address.update({
-    where: { id: data.id },
-    data: { street: data.street, city: data.city, department: data.department, zipCode: data.zipCode, country: data.country },
-  });
-  return NextResponse.json(address);
+  const userId = await currentUserId();
+  if (!userId) return unauthorized();
+  const body = await req.json().catch(() => null);
+  const parsed = addressSchema.safeParse(body);
+  if (!body?.id || !parsed.success) {
+    return NextResponse.json({ error: parsed.success ? "Falta la dirección" : firstIssue(parsed.error) }, { status: 400 });
+  }
+  const { count } = await prisma.address.updateMany({ where: { id: String(body.id), userId }, data: parsed.data });
+  if (count === 0) return NextResponse.json({ error: "Dirección no encontrada" }, { status: 404 });
+  return NextResponse.json({ success: true });
 }
 
 export async function DELETE(req: NextRequest) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const { id } = await req.json();
-  await prisma.address.delete({ where: { id } });
+  const userId = await currentUserId();
+  if (!userId) return unauthorized();
+  const body = await req.json().catch(() => null);
+  if (!body?.id) return NextResponse.json({ error: "Falta la dirección" }, { status: 400 });
+  const used = await prisma.order.count({ where: { shippingAddressId: String(body.id), userId } });
+  if (used > 0) {
+    return NextResponse.json({ error: "Esta dirección tiene pedidos asociados y no se puede eliminar." }, { status: 409 });
+  }
+  const { count } = await prisma.address.deleteMany({ where: { id: String(body.id), userId } });
+  if (count === 0) return NextResponse.json({ error: "Dirección no encontrada" }, { status: 404 });
   return NextResponse.json({ success: true });
 }
