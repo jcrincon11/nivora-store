@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Logo from "@/components/Logo";
 import { ChatIcon, HomeIcon, InstagramIcon, SearchIcon, TikTokIcon, UserIcon, XIcon, BagIcon } from "@/components/icons";
 
 const INFO_LINKS = [
@@ -49,7 +50,10 @@ export default function Footer() {
   return (
     <footer className="footer">
       <div className="container">
-        <p className="footer__mast" aria-hidden="true">NIVORA</p>
+        <div className="footer__mast">
+          <Logo size={150} />
+          <p>From Base to Peak. Forged in Bogotá.</p>
+        </div>
 
         <div className="footer__cols">
           <div>
@@ -62,12 +66,12 @@ export default function Footer() {
           </div>
 
           <div>
-            <h2>Newsletter</h2>
+            <h2>La lista</h2>
             {status === "done" ? (
-              <p role="status">Listo, quedaste suscrito. Te escribimos con cada lanzamiento.</p>
+              <p role="status">Estás en la lista. Te escribimos cuando salga el Drop 01.</p>
             ) : (
               <form onSubmit={handleSubscribe} className="footer__form" noValidate={false}>
-                <p>Lanzamientos, descuentos y lo que vamos haciendo, directo a tu correo.</p>
+                <p>Lanzamientos del Drop 01 y salidas del club, directo a tu correo.</p>
                 <label htmlFor="footer-email" className="visually-hidden">Correo electrónico</label>
                 <div className="footer__row">
                   <input
@@ -84,7 +88,7 @@ export default function Footer() {
                     aria-describedby="footer-msg"
                   />
                   <button type="submit" className="btn" aria-busy={status === "sending"} disabled={status === "sending"}>
-                    Suscribirme
+                    Avísame
                   </button>
                 </div>
                 <p id="footer-msg" className={`form-msg ${status === "error" ? "is-error" : ""}`} aria-live="polite">
@@ -105,8 +109,8 @@ export default function Footer() {
         </div>
 
         <div className="footer__legal">
-          <p>© {new Date().getFullYear()} Nivora. Todos los derechos reservados.</p>
-          <p>Fotografías de producto: <a href="https://unsplash.com">Unsplash</a></p>
+          <p>© {new Date().getFullYear()} 931 Athletic Studio. Bogotá, Colombia.</p>
+          <p>Imágenes de la sede: renders del proyecto, Calle 95.</p>
         </div>
       </div>
 

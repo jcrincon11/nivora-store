@@ -54,11 +54,11 @@ export default function NewsletterModal() {
           <CloseIcon />
         </button>
         {status === "done" ? (
-          <p id="nl-title" className="dialog__done" role="status">Bienvenido a la familia.</p>
+          <p id="nl-title" className="dialog__done" role="status">Estás en la lista.</p>
         ) : (
           <>
-            <h2 id="nl-title">Únete a la familia.</h2>
-            <p>Lanzamientos, descuentos y contenido especial directo a tu correo.</p>
+            <h2 id="nl-title">Entra a la lista.</h2>
+            <p>Te avisamos cuando salga el Drop 01 y cuándo sale el club.</p>
             <form onSubmit={submit} className="dialog__form">
               <label htmlFor="nl-email" className="visually-hidden">Correo electrónico</label>
               <input
@@ -75,7 +75,7 @@ export default function NewsletterModal() {
                 aria-describedby="nl-msg"
               />
               <button type="submit" className="btn btn--primary btn--block" disabled={status === "sending"} aria-busy={status === "sending"}>
-                Suscribirme
+                Avísame
               </button>
               <p id="nl-msg" className={`form-msg ${status === "error" ? "is-error" : ""}`} aria-live="polite">
                 {status === "error" ? "No se pudo suscribir. Inténtalo de nuevo." : ""}

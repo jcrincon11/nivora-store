@@ -38,7 +38,7 @@ export default async function ProductsPage({ searchParams }: Props) {
       : { name: "asc" },
   });
 
-  const title = q ? `“${q}”` : category ? categoryLabel(category) : sort === "newest" ? "Novedades" : "Todo";
+  const title = q ? `“${q}”` : category ? categoryLabel(category) : "Drop 01";
 
   return (
     <div className="container">
@@ -47,7 +47,7 @@ export default async function ProductsPage({ searchParams }: Props) {
         <p className="lead">{products.length === 1 ? "1 producto" : `${products.length} productos`}</p>
         <form action="/products" role="search" className="search" id="buscar">
           <label htmlFor="q" className="visually-hidden">Buscar productos</label>
-          <input id="q" name="q" type="search" defaultValue={q} placeholder="Buscar hoodies, jeans, gorras…" className="input" />
+          <input id="q" name="q" type="search" defaultValue={q} placeholder="Buscar chaqueta, half-tight, medias…" className="input" />
           {category && <input type="hidden" name="category" value={category} />}
           <button type="submit" className="btn">Buscar</button>
         </form>

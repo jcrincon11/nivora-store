@@ -14,31 +14,30 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --color-error: oklch(52% 0.19 27);
+  --color-error: oklch(70% 0.18 27);
   --color-success: oklch(50% 0.12 150);
-  --color-paper: oklch(94% 0.030 80);
-  --color-paper-2: oklch(90% 0.036 78);
-  --color-paper-3: oklch(84% 0.045 75);
-  --color-ink: oklch(19% 0.035 40);
-  --color-ink-2: oklch(32% 0.035 40);
-  --color-muted: oklch(44% 0.035 45);
-  --color-rule: oklch(40% 0.21 25);
-  --color-accent: oklch(84% 0.17 90);
-  --color-accent-2: oklch(40% 0.21 25);
-  --color-accent-ink: oklch(19% 0.035 40);
-  --color-focus: oklch(40% 0.21 25);
-  --font-display: var(--nf-display), "Big Shoulders", Impact, sans-serif;
-  --font-body: var(--nf-body), "Golos Text", system-ui, sans-serif;
+  --color-paper: oklch(14.5% 0 0);
+  --color-paper-2: oklch(20.1% 0.004 286);
+  --color-paper-3: oklch(28.7% 0.007 286);
+  --color-ink: oklch(100% 0 0);
+  --color-ink-2: oklch(80% 0.007 286);
+  --color-muted: oklch(66% 0.009 286);
+  --color-rule: oklch(35% 0.009 286);
+  --color-accent: oklch(65% 0.261 360);
+  --color-gold: oklch(74.8% 0.089 84);
+  --color-scrim: oklch(14.5% 0 0 / 0.72);
+  --color-glass: oklch(20.1% 0.004 286 / 0.78);
+  --color-accent-ink: oklch(14.5% 0 0);
+  --color-focus: oklch(65% 0.261 360);
+  --font-display: var(--nf-display), "Arial Narrow", ui-sans-serif, sans-serif;
+  --font-body: var(--nf-body), ui-sans-serif, system-ui, sans-serif;
   --font-outlier: var(--font-body);
   --radius-card: 2px;
-  --radius-pill: 2px;
-  --shadow-card: 4px 4px 0 var(--color-ink);
-  --tracking-display: 0.015em;
-  --color-scrim: oklch(19% 0.035 40 / 0.55);
-  --color-photo-edge: oklch(19% 0.035 40 / 0.08);
+  --radius-pill: 999px;
+  --shadow-card: none;
+  --tracking-display: -0.01em;
 }
 :root {
-  color-scheme: light;
   --space-3xs: 2px;
   --space-2xs: 4px;
   --space-xs: 8px;
@@ -67,8 +66,6 @@
   --z-toast: 500;
   --z-tooltip: 600;
   --rule-hair: 1px;
-  --rule-bar: 2px;
-  --display-weight: 800;
 }
 @media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
 @media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }

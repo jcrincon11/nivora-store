@@ -1,13 +1,7 @@
-/** The store's categories, exactly as the catalogue stores them. One list for nav, filters and home. */
+/** 931's categories, exactly as the catalogue stores them. One list for nav, filters and home. */
 export const CATEGORIES = [
-  { slug: "camisetas", label: "Camisetas" },
-  { slug: "hoodies", label: "Hoodies" },
-  { slug: "pantalones", label: "Pantalones" },
-  { slug: "bermudas", label: "Bermudas" },
-  { slug: "camisas", label: "Camisas" },
-  { slug: "chaquetas", label: "Chaquetas" },
+  { slug: "running", label: "Running" },
   { slug: "accesorios", label: "Accesorios" },
-  { slug: "sale", label: "Sale" },
 ] as const;
 
 export type CategorySlug = (typeof CATEGORIES)[number]["slug"];
@@ -44,6 +38,8 @@ export interface ProductSummary {
   category: string;
   image: string | null;
   soldOut: boolean;
+  /** False while the price is still 0 (por confirmar). */
+  priced: boolean;
 }
 
 export function toSummary(p: { id: string; name: string; price: number; category: string; images: string; variants?: { stock: number }[] }): ProductSummary {
@@ -54,5 +50,6 @@ export function toSummary(p: { id: string; name: string; price: number; category
     category: p.category,
     image: parseImages(p.images)[0] ?? null,
     soldOut: !!p.variants && p.variants.length > 0 && p.variants.every((v) => v.stock <= 0),
+    priced: p.price > 0,
   };
 }

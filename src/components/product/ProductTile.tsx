@@ -1,10 +1,11 @@
 import Link from "next/link";
 import Image from "next/image";
-import { formatPrice } from "@/lib/format";
+import { showPrice } from "@/lib/format";
 import { categoryLabel, type ProductSummary } from "@/lib/catalog";
 
-/** The garment's frame: its photograph when there is one, otherwise its name set in the display capitals. */
-export function ProductFrame({ product, priority = false, sizes = "(min-width: 60rem) 22vw, 45vw" }: { product: ProductSummary; priority?: boolean; sizes?: string }) {
+/** The garment's frame: its photograph when there is one, otherwise its name set large. */
+export function ProductFrame({ product, priority = false, sizes = "(min-width: 60rem) 30vw, 45vw" }: { product: ProductSummary; priority?: boolean; sizes?: string }) {
+  const tag = !product.priced ? "Próximamente" : product.soldOut ? "Agotado" : null;
   return (
     <>
       {product.image ? (
@@ -15,8 +16,7 @@ export function ProductFrame({ product, priority = false, sizes = "(min-width: 6
           <span className="tile__type" aria-hidden="true">{product.name}</span>
         </>
       )}
-      {product.category === "sale" && <span className="tile__sale">Sale</span>}
-      {product.soldOut && <span className="tile__out">Agotado</span>}
+      {tag && <span className="tile__tag">{tag}</span>}
     </>
   );
 }
@@ -30,7 +30,7 @@ export default function ProductTile({ product, priority }: { product: ProductSum
         </div>
         <h3 className="tile__name">{product.name}</h3>
       </Link>
-      <p className="tile__price"><b>{formatPrice(product.price)}</b></p>
+      <p className={`tile__price ${product.priced ? "" : "is-pending"}`}>{showPrice(product.price)}</p>
     </article>
   );
 }

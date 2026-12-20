@@ -7,8 +7,15 @@ import { useCart } from "@/store/cart";
 import { useHydrated } from "@/hooks/useHydrated";
 import CartModal from "@/components/cart/CartModal";
 import Sidebar from "./Sidebar";
+import Logo from "@/components/Logo";
 import { BagIcon, MenuIcon, SearchIcon, UserIcon } from "@/components/icons";
-import { CATEGORIES } from "@/lib/catalog";
+
+const LINKS = [
+  { label: "Drop 01", href: "/products" },
+  { label: "Running", href: "/products?category=running" },
+  { label: "Accesorios", href: "/products?category=accesorios" },
+  { label: "La sede", href: "/#sede" },
+];
 
 export default function Header() {
   const { data: session } = useSession();
@@ -22,54 +29,39 @@ export default function Header() {
   return (
     <>
       <header className="nav">
-        <div className="container">
-          <div className="nav__bar">
-            <div className="nav__start">
-              <button
-                type="button"
-                onClick={() => setSidebarOpen(true)}
-                className="icon-btn"
-                aria-label="Abrir menú"
-                aria-expanded={sidebarOpen}
-                aria-controls="site-menu"
-              >
-                <MenuIcon />
-              </button>
-              <Link href="/" className="wordmark">NIVORA</Link>
-            </div>
-
-            <div className="nav__tools">
-              <Link href="/products#buscar" className="icon-btn" aria-label="Buscar">
-                <SearchIcon />
-              </Link>
-              <Link
-                href={session ? "/account/orders" : "/auth/login"}
-                className="icon-btn"
-                aria-label={session ? "Mi cuenta" : "Iniciar sesión"}
-              >
-                <UserIcon />
-              </Link>
-              <button
-                type="button"
-                onClick={openCart}
-                className="icon-btn"
-                aria-label={count > 0 ? `Carrito, ${count} productos` : "Carrito"}
-                aria-controls="cart-drawer"
-              >
-                <BagIcon />
-                {count > 0 && <span className="badge" aria-hidden="true">{count > 9 ? "9+" : count}</span>}
-              </button>
-            </div>
+        <div className="nav__pill">
+          <div className="nav__start">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="icon-btn nav__menu"
+              aria-label="Abrir menú"
+              aria-expanded={sidebarOpen}
+              aria-controls="site-menu"
+            >
+              <MenuIcon />
+            </button>
+            <Link href="/" className="nav__brand" aria-label="931 Athletic Studio, inicio">
+              <Logo size={46} priority />
+            </Link>
           </div>
 
-          <nav className="nav__links" aria-label="Categorías">
-            <Link href="/products?sort=newest">Novedades</Link>
-            {CATEGORIES.map((c) => (
-              <Link key={c.slug} href={`/products?category=${c.slug}`} className={c.slug === "sale" ? "is-sale" : undefined}>
-                {c.label}
-              </Link>
+          <nav className="nav__links" aria-label="Principal">
+            {LINKS.map((l) => (
+              <Link key={l.href} href={l.href}>{l.label}</Link>
             ))}
           </nav>
+
+          <div className="nav__tools">
+            <Link href="/products#buscar" className="icon-btn" aria-label="Buscar"><SearchIcon /></Link>
+            <Link href={session ? "/account/orders" : "/auth/login"} className="icon-btn" aria-label={session ? "Mi cuenta" : "Iniciar sesión"}>
+              <UserIcon />
+            </Link>
+            <button type="button" onClick={openCart} className="icon-btn" aria-label={count > 0 ? `Carrito, ${count} productos` : "Carrito"} aria-controls="cart-drawer">
+              <BagIcon />
+              {count > 0 && <span className="badge" aria-hidden="true">{count > 9 ? "9+" : count}</span>}
+            </button>
+          </div>
         </div>
       </header>
 

@@ -2,31 +2,35 @@ import Link from "next/link";
 import Image from "next/image";
 import { connection } from "next/server";
 import { prisma } from "@/lib/db";
-import { CATEGORIES, parseImages, toSummary } from "@/lib/catalog";
-import { FREE_SHIPPING_FROM, formatPrice } from "@/lib/format";
-import ProductGrid from "@/components/product/ProductGrid";
+import { toSummary } from "@/lib/catalog";
+import { showPrice } from "@/lib/format";
 import NewsletterModal from "@/components/home/NewsletterModal";
+import { ProductFrame } from "@/components/product/ProductTile";
+import WaitlistForm from "@/components/home/WaitlistForm";
 
-const withVariants = { variants: { select: { stock: true } } } as const;
+/** Where the art sits on each Drop 01 garment, from the brand book's Branding 360° table. */
+const BRANDING: Record<string, { where: string; how: string }[]> = {
+  "Running Jacket": [
+    { where: "Pecho izquierdo", how: "Micro-logo 931, reflectivo plata" },
+    { where: "Centro espalda", how: "Isotipo triángulo, 3M reflectivo" },
+    { where: "Cuello trasero", how: "931 en foil dorado satinado" },
+  ],
+  "Half-Tight": [{ where: "Pierna izquierda trasera", how: "Triángulo en silicona reflectiva" }],
+  "Medias Técnicas": [{ where: "Caña alta", how: "Jacquard NINE THREE ONE sobre Ruta Pink" }],
+};
 
-function byCategory(category: string, take: number) {
-  return prisma.product.findMany({ where: { category }, include: withVariants, take, orderBy: { createdAt: "desc" } });
-}
+const LEVELS = [
+  { n: "5", name: "Rooftop y Run Club Lounge", what: "Caminadora curva y vista a los cerros orientales." },
+  { n: "4", name: "Dirección", what: "Oficinas y sala de juntas." },
+  { n: "3", name: "Estudio creativo", what: "Diseño, marketing y equipo." },
+  { n: "2", name: "Fábrica", what: "Flatlock, corte láser, calidad y despacho." },
+  { n: "1", name: "Flagship, café y bodega", what: "Fachada de vidrio, caminadoras curvas, barra de café." },
+  { n: "−1", name: "Sótano", what: "Parqueadero y montacargas." },
+];
 
 export default async function HomePage() {
   await connection();
-  const [fresh, sale, hoodies, camisetas, counts] = await Promise.all([
-    prisma.product.findMany({ where: { NOT: { category: "sale" } }, include: withVariants, take: 8, orderBy: { createdAt: "desc" } }),
-    byCategory("sale", 4),
-    byCategory("hoodies", 5),
-    byCategory("camisetas", 4),
-    prisma.product.groupBy({ by: ["category"], _count: { _all: true } }),
-  ]);
-  const count = (slug: string) => counts.find((c) => c.category === slug)?._count._all ?? 0;
-  const total = counts.reduce((sum, c) => sum + c._count._all, 0);
-
-  const heroPhoto = parseImages(fresh[0]?.images)[0];
-  const hoodiePhoto = parseImages(hoodies[0]?.images)[0];
+  const drop = await prisma.product.findMany({ include: { variants: { select: { stock: true } } }, orderBy: { createdAt: "asc" } });
 
   return (
     <>
@@ -34,117 +38,106 @@ export default async function HomePage() {
 
       <section className="hero" aria-labelledby="hero-title">
         <div className="container hero__grid">
-          <div>
-            <h1 id="hero-title" className="hero__mark">Nivora.</h1>
-            <p className="lead">Moda urbana hecha en Colombia, para la calle de todos los días.</p>
+          <div className="hero__copy">
+            <h1 id="hero-title">From Base to Peak.</h1>
+            <p className="lead">Ropa de running y training, forjada en Bogotá.</p>
             <div className="hero__actions">
-              <Link href="/products" className="btn btn--primary">Ver colección</Link>
-              <Link href="/products?category=sale" className="btn">Ver el sale</Link>
+              <Link href="/products" className="btn btn--primary">Ver el Drop 01</Link>
+              <a href="#lista" className="btn">Avísame del lanzamiento</a>
             </div>
           </div>
-          {heroPhoto && (
-            <div className="hero__print">
-              <figure className="print">
-                <Image src={heroPhoto} alt={fresh[0].name} fill priority sizes="(min-width: 60rem) 30rem, 90vw" />
-              </figure>
-              <p className="print-fact">
-                <span>Envío gratis desde</span>
-                <b>{formatPrice(FREE_SHIPPING_FROM)}</b>
-              </p>
+          <figure className="hero__photo">
+            <div className="frame frame--wide">
+              <Image src="/brand/sede-fachada.jpg" alt="Fachada de la sede de 931 en la Calle 95, con luces rosadas y el logo iluminado" fill priority sizes="(min-width: 60rem) 58vw, 100vw" />
             </div>
-          )}
+            <figcaption>Así será la sede de la Calle 95, El Chicó. Render del proyecto.</figcaption>
+          </figure>
         </div>
       </section>
 
-      <section className="section" aria-labelledby="new-title">
-        <div className="container section-head">
-          <h2 id="new-title">Novedades.</h2>
-          <Link href="/products?sort=newest" className="link">Ver todo lo nuevo</Link>
-        </div>
-        <div className="rail-wrap">
-          <ProductGrid products={fresh.map(toSummary)} className="rail" />
-        </div>
-      </section>
-
-      <section className="section" aria-labelledby="cat-title">
+      <section className="section" aria-labelledby="drop-title">
         <div className="container">
           <div className="section-head">
-            <h2 id="cat-title">Compra por prenda.</h2>
-            <Link href="/collections" className="link">Colecciones</Link>
+            <h2 id="drop-title">Drop 01.</h2>
+            <Link href="/products" className="link">Ver el drop completo</Link>
           </div>
-          <ul className="cat-index">
-            {CATEGORIES.map((c) => (
-              <li key={c.slug}>
-                <Link href={`/products?category=${c.slug}`} className={c.slug === "sale" ? "is-sale" : undefined}>
-                  <span className="cat-index__name">{c.label}</span>
-                  <span className="cat-index__count">{count(c.slug)} piezas</span>
-                </Link>
-              </li>
-            ))}
+          <ul className="drop">
+            {drop.map((p) => {
+              const s = toSummary(p);
+              return (
+                <li key={p.id} className="drop__item">
+                  <Link href={`/products/${p.id}`} className="tile__link">
+                    <div className="tile__frame">
+                      <ProductFrame product={s} />
+                    </div>
+                    <h3 className="tile__name">{p.name}</h3>
+                  </Link>
+                  <p className={`tile__price ${s.priced ? "" : "is-pending"}`}>{showPrice(p.price)}</p>
+                  {BRANDING[p.name] && (
+                    <dl className="spec">
+                      {BRANDING[p.name].map((b) => (
+                        <div key={b.where}>
+                          <dt>{b.where}</dt>
+                          <dd>{b.how}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </div>
       </section>
 
-      {sale.length > 0 && (
-        <section className="section band--a" aria-labelledby="sale-title">
-          <div className="container">
-            <div className="sale-head">
-              <div>
-                <h2 id="sale-title">Sale.</h2>
-                <p className="lead">Ofertas limitadas, mientras haya tallas.</p>
-              </div>
-              <Link href="/products?category=sale" className="btn">Ver ofertas</Link>
+      <section className="section section--rule" id="sede" aria-labelledby="sede-title">
+        <div className="container sede">
+          <figure className="sede__photo">
+            <div className="frame">
+              <Image src="/brand/sede-tienda.jpg" alt="Interior de la flagship: concreto, ropa en exhibición, dos caminadoras curvas y una barra de café con luz rosada" fill sizes="(min-width: 60rem) 50vw, 100vw" />
             </div>
-            <ProductGrid products={sale.map(toSummary)} />
-          </div>
-        </section>
-      )}
-
-      {hoodies.length > 0 && (
-        <section className="section section--loose" aria-labelledby="hoodie-title">
-          <div className="container denim">
-            {hoodiePhoto && (
-              <figure className="print">
-                <Image src={hoodiePhoto} alt={hoodies[0].name} fill sizes="(min-width: 60rem) 36vw, 90vw" />
-              </figure>
-            )}
-            <div>
-              <h2 id="hoodie-title">Hoodies.</h2>
-              <p className="lead">Algodón pesado y cortes amplios para cuando baja el sol.</p>
-              <ul className="rows">
-                {hoodies.map((p) => (
-                  <li key={p.id}>
-                    <Link href={`/products/${p.id}`} className="row">
-                      <span className="row__name">{p.name}</span>
-                      <span className="row__price">{formatPrice(p.price)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <Link href="/products?category=hoodies" className="btn denim__more">Ver hoodies</Link>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {camisetas.length > 0 && (
-        <section className="section" aria-labelledby="tee-title">
-          <div className="container">
-            <div className="section-head">
-              <h2 id="tee-title">Camisetas.</h2>
-              <Link href="/products?category=camisetas" className="link">Ver camisetas</Link>
-            </div>
-            <ProductGrid products={camisetas.map(toSummary)} />
-          </div>
-        </section>
-      )}
-
-      <section className="section band--b" aria-labelledby="statement-title">
-        <div className="container statement">
-          <h2 id="statement-title">Viste diferente.</h2>
+            <figcaption>Nivel 1, la flagship. Render del proyecto.</figcaption>
+          </figure>
           <div>
-            <p>{total} piezas con un mismo criterio: ropa que aguanta la calle.</p>
-            <Link href="/products" className="btn btn--primary">Comprar ahora</Link>
+            <h2 id="sede-title">La sede.</h2>
+            <p className="lead">Calle 95 con Carrera 15, Bogotá. Tienda, fábrica y club en un mismo edificio.</p>
+            <ol className="levels">
+              {LEVELS.map((l) => (
+                <li key={l.n}>
+                  <span className="levels__n">{l.n}</span>
+                  <span className="levels__name">{l.name}</span>
+                  <span className="levels__what">{l.what}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section className="section manifesto" aria-labelledby="manifesto-title">
+        <div className="container">
+          <h2 id="manifesto-title" className="visually-hidden">Manifiesto</h2>
+          <blockquote className="manifesto__text">
+            <p>931 no es solo un código; es tu ritmo inicial.</p>
+            <p>Corremos cuando la ciudad duerme. Levantamos cuando otros descansan.</p>
+            <p>Forjamos nuestro carácter en capas: la técnica del performance con la estética de la calle.</p>
+          </blockquote>
+          <p className="manifesto__sign">Running. Lifting. Living.</p>
+        </div>
+      </section>
+
+      <section className="section club" id="lista" aria-labelledby="club-title">
+        <div className="container club__grid">
+          <figure className="club__photo">
+            <div className="frame">
+              <Image src="/brand/sede-rooftop.jpg" alt="Rooftop de la sede al atardecer, con caminadora curva, pista y lounge frente a los cerros" fill sizes="(min-width: 60rem) 50vw, 100vw" />
+            </div>
+            <figcaption>Nivel 5, rooftop y Run Club Lounge. Render del proyecto.</figcaption>
+          </figure>
+          <div className="club__copy">
+            <h2 id="club-title">Los viernes, de noche.</h2>
+            <p className="lead">Somos la comunidad que se encuentra los viernes por la noche para reclamar la ciudad. Entra a la lista y te avisamos del Drop 01.</p>
+            <WaitlistForm />
           </div>
         </div>
       </section>

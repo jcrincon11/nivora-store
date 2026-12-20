@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 
-export default function Gallery({ images, name, sale }: { images: string[]; name: string; sale: boolean }) {
+export default function Gallery({ images, name }: { images: string[]; name: string }) {
   const [active, setActive] = useState(0);
   const current = images[active];
 
@@ -15,7 +15,6 @@ export default function Gallery({ images, name, sale }: { images: string[]; name
         ) : (
           <span className="tile__type" aria-hidden="true">{name}</span>
         )}
-        {sale && <span className="tile__sale">Sale</span>}
       </div>
       {images.length > 1 && (
         <ul className="thumbs" aria-label="Fotos del producto">

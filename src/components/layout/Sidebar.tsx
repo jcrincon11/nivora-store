@@ -6,6 +6,7 @@ import { useSession, signOut } from "next-auth/react";
 import { useOverlay } from "@/hooks/useOverlay";
 import { CloseIcon, InstagramIcon, TikTokIcon } from "@/components/icons";
 import { CATEGORIES } from "@/lib/catalog";
+import Logo from "@/components/Logo";
 
 interface SidebarProps {
   open: boolean;
@@ -13,9 +14,9 @@ interface SidebarProps {
 }
 
 const secondary = [
-  { label: "Novedades", href: "/products?sort=newest" },
+  { label: "Drop 01", href: "/products" },
   { label: "Colecciones", href: "/collections" },
-  { label: "Todo", href: "/products" },
+  { label: "La sede", href: "/#sede" },
 ];
 
 export default function Sidebar({ open, onClose }: SidebarProps) {
@@ -37,7 +38,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
         inert={!open}
       >
         <div className="drawer__head">
-          <Link href="/" onClick={onClose} className="wordmark">NIVORA</Link>
+          <Link href="/" onClick={onClose} className="nav__brand" aria-label="931 Athletic Studio, inicio"><Logo size={44} /></Link>
           <button type="button" onClick={onClose} className="icon-btn" aria-label="Cerrar menú">
             <CloseIcon />
           </button>
@@ -47,7 +48,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           <ul className="menu-list">
             {CATEGORIES.map((c) => (
               <li key={c.slug}>
-                <Link href={`/products?category=${c.slug}`} onClick={onClose} className={c.slug === "sale" ? "is-sale" : undefined}>
+                <Link href={`/products?category=${c.slug}`} onClick={onClose} >
                   {c.label}
                 </Link>
               </li>

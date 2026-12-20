@@ -42,6 +42,10 @@ export async function POST(req: NextRequest) {
   if (variants.length !== wanted.size) {
     return NextResponse.json({ error: "Un producto del carrito ya no está disponible." }, { status: 409 });
   }
+  const unpriced = variants.find((v) => v.product.price <= 0);
+  if (unpriced) {
+    return NextResponse.json({ error: `${unpriced.product.name} todavía no tiene precio: aún no se puede comprar.` }, { status: 409 });
+  }
   const short = variants.find((v) => v.stock < (wanted.get(v.id) ?? 0));
   if (short) {
     return NextResponse.json(

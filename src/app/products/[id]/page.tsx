@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { categoryLabel, parseImages, toSummary } from "@/lib/catalog";
-import { FREE_SHIPPING_FROM, formatPrice } from "@/lib/format";
+import { FREE_SHIPPING_FROM, formatPrice, showPrice } from "@/lib/format";
 import ProductGrid from "@/components/product/ProductGrid";
 import AddToCartButton from "./AddToCartButton";
 import Gallery from "./Gallery";
@@ -32,11 +32,11 @@ export default async function ProductPage({ params }: Params) {
       </nav>
 
       <div className="pdp">
-        <Gallery images={images} name={product.name} sale={product.category === "sale"} />
+        <Gallery images={images} name={product.name} />
 
         <div className="pdp__buy">
           <h1>{product.name}</h1>
-          <p className="pdp__price">{formatPrice(product.price)}</p>
+          <p className={`pdp__price ${product.price > 0 ? "" : "is-pending"}`}>{showPrice(product.price)}</p>
 
           <AddToCartButton
             product={{
@@ -54,7 +54,7 @@ export default async function ProductPage({ params }: Params) {
           </div>
           <ul className="facts">
             <li>Envío gratis desde {formatPrice(FREE_SHIPPING_FROM)}.</li>
-            <li>Despachamos a toda Colombia.</li>
+            <li>Diseñado en Bogotá.</li>
           </ul>
         </div>
       </div>
