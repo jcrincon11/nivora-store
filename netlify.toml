@@ -1,8 +1,8 @@
 # ─── Netlify configuration for 931 Athletic Studio (Next.js 16 + Turso) ───────────────────
 
 [build]
-  # Genera el cliente Prisma primero, luego compila Next.js
-  command   = "npx prisma generate && npm run build"
+  # Actualiza el esquema en Turso, genera el cliente Prisma y compila Next.js
+  command   = "node scripts/turso-push.mjs && npx prisma generate && npm run build"
   publish   = ".next"
 
 [build.environment]
