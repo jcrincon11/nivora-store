@@ -144,7 +144,7 @@ export default async function HomePage() {
         <section className="section section--rule" aria-labelledby="mujer-title">
           <div className="container">
             <div className="section-head">
-              <h2 id="mujer-title">Mujer. Coming soon.</h2>
+              <h2 id="mujer-title">Mujer.</h2>
               <Link href="/products?gender=mujer" className="link">Ver la línea de mujer</Link>
             </div>
             <ul className="tiles">

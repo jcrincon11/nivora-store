@@ -30,7 +30,7 @@
 # ─── Redirects ───────────────────────────────────────────────────────────────
 # Fuerza HTTPS en producción
 [[redirects]]
-  from   = "http://nivora-store.netlify.app/*"
-  to     = "https://nivora-store.netlify.app/:splat"
+  from   = "http://931-athletic-studio.netlify.app/*"
+  to     = "https://931-athletic-studio.netlify.app/:splat"
   status = 301
   force  = true

@@ -68,7 +68,7 @@ export interface ProductSummary {
   soldOut: boolean;
   /** False while the price is still 0 (por confirmar). */
   priced: boolean;
-  /** No photograph yet: shown, never sold (the women's line until its shoot). */
+  /** No photograph yet: shown, never sold. */
   comingSoon: boolean;
   gender: string;
 }
